@@ -10,4 +10,6 @@ Read [README.md](README.md) first, then [docs/publish-api.md](docs/publish-api.m
 6. **Hosted games have no internet.** If a game needs a server, publish it with its own link.
 7. A purchase is always confirmed by the player on a One Play screen. Never design a way round it, never let the game send a price, and sell no random boxes.
 
+8. **Pack before you upload.** `node src/publish.mjs pack <folder> game.zip` prints every mistake it finds. Correct the build and pack again; an account has only 10 uploads a day. A person who prefers a page can use `node src/publish.mjs page`.
+
 Check your changes to this repository with `npm test`.

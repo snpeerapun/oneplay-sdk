@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // One Play Publish API: client and command line tool. Node.js 20+, no dependencies.
 // The key is read from ONEPLAY_KEY and is never printed.
-import { readFile } from 'node:fs/promises'
+import { readFile, stat, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 
 export class OnePlayError extends Error {
@@ -33,18 +33,23 @@ export function client({ key = process.env.ONEPLAY_KEY, site = process.env.ONEPL
 const USE = `node src/publish.mjs <command>
   whoami                                 test the key
   games | game <slug>                    your games
-  upload <game.zip> [name] [--host <h>]  host the files of a web game
+  page                                   pack and send a game on a page in your browser
+  pack <folder> [game.zip]               check a finished build and make the zip
+  upload <game.zip|folder> [name] [--host <h>]  host the files of a web game
   send <game.json>                       send a game for checking
   change <slug> <changes.json>           change a game
   announce <slug> <text> [version]       tell players about an update
   remove <slug> --yes                    take a game off the site`
 async function main([cmd, a, b, c, ...more]) {
   const json = async p => JSON.parse(await readFile(p, 'utf8')), all = [a, b, c, ...more], at = all.indexOf('--host'), host = at >= 0 ? all[at + 1] : undefined
-  if (!cmd || cmd === 'help' || !['whoami', 'games', 'game', 'upload', 'send', 'change', 'announce', 'remove'].includes(cmd)) { console.log(USE); process.exitCode = cmd && cmd !== 'help' ? 2 : 0; return }
-  const need = { game: [a], upload: [a], send: [a], change: [a, b], announce: [a, b], remove: [a] }[cmd]; if (need?.some(x => !x)) { console.error(USE); process.exitCode = 2; return }
+  if (!cmd || cmd === 'help' || !['whoami', 'games', 'game', 'page', 'pack', 'upload', 'send', 'change', 'announce', 'remove'].includes(cmd)) { console.log(USE); process.exitCode = cmd && cmd !== 'help' ? 2 : 0; return }
+  const need = { game: [a], pack: [a], upload: [a], send: [a], change: [a, b], announce: [a, b], remove: [a] }[cmd]; if (need?.some(x => !x)) { console.error(USE); process.exitCode = 2; return }
   if (cmd === 'remove' && b !== '--yes') { console.error('This takes the game off the site. Add --yes to go on.'); process.exitCode = 2; return }
+  if (cmd === 'page') { const { desk } = await import('./desk.mjs'), d = await desk().catch(e => e.code === 'EADDRINUSE' ? desk({ port: 0 }) : Promise.reject(e)); console.log(`Open this address in your browser (Ctrl+C ends it):\n  ${d.url}`); return }
+  const build = async dir => { const [{ packFolder }, { SAY }] = await Promise.all([import('./desk.mjs'), import('./pack.mjs')]), c = await packFolder(dir), line = x => `  ${SAY.en[x.id]}${x.file ? `  [${x.file}${x.more ? ' -> ' + x.more : ''}]` : ''}`; for (const w of c.warnings) console.error('Note:' + line(w)); if (!c.zip) throw new Error('This folder cannot be sent yet:\n' + c.errors.map(line).join('\n')); console.error(`${c.files.length} files, ${(c.zip.length / 1e6).toFixed(2)} MB zip, ${c.left.length} left out`); return c.zip }
+  if (cmd === 'pack') { const to = b ?? 'game.zip'; await writeFile(to, await build(a)); console.log(to); return }
   const op = client()
-  const out = cmd === 'upload' ? await op.upload(await readFile(a), { host, name: b?.startsWith('--') ? undefined : b }) : cmd === 'send' ? await op.send(await json(a)) : cmd === 'change' ? await op.change(a, await json(b)) : cmd === 'announce' ? await op.announce(a, b, c) : await op[cmd](a)
+  const out = cmd === 'upload' ? await op.upload((await stat(a)).isDirectory() ? await build(a) : await readFile(a), { host, name: b?.startsWith('--') ? undefined : b }) : cmd === 'send' ? await op.send(await json(a)) : cmd === 'change' ? await op.change(a, await json(b)) : cmd === 'announce' ? await op.announce(a, b, c) : await op[cmd](a)
   console.log(JSON.stringify(out, null, 2)); if (['blocked', 'failed', 'checking'].includes(out.status) && cmd === 'upload') process.exitCode = 1
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).catch(e => { console.error('Error: ' + e.message); process.exitCode = 1 })

@@ -23,6 +23,8 @@ await op.shop.items()                       // price, name and how many the play
 await op.shop.use('potion', { key: roundId })   // { ok: true, left: 4 }
 ```
 
+- An item is `{ id, name, credits, kind, count }`. `name` can be one text or one for each language (`{ en: 'Potion', th: 'ยา' }`); the game gets it in the player's language. `count` is how many one purchase gives, for example 3 potions.
+- When the credits do not suffice, One Play offers to top up. `short` means that the player did not.
 - `player.id` is different for each developer. A game never sees an email address, a real name or a credit balance.
 - `key` names the event an item was used for. The same key counts once, however often it is sent.
 - Planned later: `op.save`, `op.scores`, `op.friends`.

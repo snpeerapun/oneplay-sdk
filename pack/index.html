@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Pack a game for One Play</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><header><h1 data-t="title"></h1><button id="lang" type="button"></button></header>
+<main>
+<section id="s1"><h2><b>1</b><span data-t="pick"></span></h2><p data-t="pickHelp"></p>
+<label id="drop"><input id="dir" type="file" webkitdirectory multiple><span data-t="pickButton"></span><small data-t="pickDrop"></small></label>
+<div id="result" role="status" hidden></div></section>
+<section id="s2" hidden><h2><b>2</b><span data-t="up"></span></h2><p id="who"></p>
+<div id="upform"><label><span data-t="what"></span><select id="host"></select></label><label id="nameBox"><span data-t="gname"></span><input id="gname" maxlength="60"></label></div>
+<div class="row"><button id="send" class="main" type="button" data-t="upButton"></button><button id="save" type="button" data-t="save"></button></div><div id="state" role="status"></div></section>
+<section id="s3" hidden><h2><b>3</b><span data-t="tell"></span></h2><p data-t="tellHelp"></p>
+<form id="form" novalidate>
+<label><span data-t="name"></span><input name="name" maxlength="80"></label><label><span data-t="maker"></span><input name="maker" maxlength="60"></label>
+<label class="wide"><span data-t="tag"></span><input name="tag" maxlength="90"></label><label class="wide"><span data-t="about"></span><textarea name="about" maxlength="2000" rows="4"></textarea></label>
+<label><span data-t="cat"></span><select name="cat"></select></label><label><span data-t="age"></span><select name="age"></select></label>
+<fieldset class="wide"><legend data-t="controls"></legend><div id="controls"></div></fieldset><fieldset class="wide"><legend data-t="content"></legend><div id="content"></div></fieldset>
+<label class="wide"><span data-t="cover"></span><input name="cover" type="file" accept="image/jpeg,image/png,image/webp"></label><img id="look" class="wide" alt="" hidden>
+<label class="wide agree"><input name="agree" type="checkbox"><span data-t="agree"></span></label>
+<div class="wide"><button class="main" type="submit" data-t="tellButton"></button></div></form><div id="told" role="status"></div></section>
+</main><script type="module" src="page.js"></script></body></html>

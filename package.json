@@ -1,10 +1,10 @@
 {
   "name": "oneplay-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Publish browser games on One Play. Player sign-in, shop and earnings are a draft.",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22" },
   "bin": { "oneplay": "src/publish.mjs" },
-  "scripts": { "test": "node --test" }
+  "scripts": { "page": "node src/publish.mjs page", "test": "node --test" }
 }

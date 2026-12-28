@@ -11,6 +11,7 @@ Connect a game to [One Play](https://play.oneable.co.th), a store of games that 
 | Send a game to the store, change it, take it down | **Available** | [docs/publish-api.md](docs/publish-api.md), [openapi.json](openapi.json) |
 | Host the files of a web game on One Play | **Available** | [docs/publish-api.md](docs/publish-api.md#host-the-files-here) |
 | Announce an update to players | **Available** | [docs/publish-api.md](docs/publish-api.md#announce-an-update) |
+| Page that checks a finished build, packs it and sends it | **Available** | [Pack and send on a page](#pack-and-send-on-a-page) |
 | Command line tool and JavaScript client for the above | **Available** | [src/publish.mjs](src/publish.mjs) |
 | Player sign-in, item shop, credits inside a game | **Draft.** Runs on your computer with test credits. No real server behind it | [docs/player-api-draft.md](docs/player-api-draft.md), [preview/](preview/) |
 | Server API for orders, webhooks, developer earnings | **Draft.** Design only, no code | [docs/player-api-draft.md](docs/player-api-draft.md) |
@@ -37,19 +38,37 @@ Do not release a game that depends on a draft part. Its names and rules may stil
 
 ## Publish a game in four steps
 
-Needs Node.js 20 or newer. There is nothing to install.
+Needs Node.js 22 or newer. There is nothing to install.
 
 ```bash
 git clone https://github.com/snpeerapun/oneplay-sdk && cd oneplay-sdk
 export ONEPLAY_KEY=...                       # your key; never put it in a file or in a game
 
 node src/publish.mjs whoami                  # 1. test the key
-node src/publish.mjs upload game.zip "My Game"   # 2. only when the game has no website: returns its link
+node src/publish.mjs upload dist "My Game"   # 2. only when the game has no website: packs the folder, returns its link
 cp examples/game.json my-game.json           # 3. fill in the details, with that link or your own
 node src/publish.mjs send my-game.json       # 4. send it for checking
 ```
 
 `"agree": true` in the file is a statement by the owner of the game: the details and age rating are true and they may publish it. A person decides that, not a script.
+
+## Pack and send on a page
+
+```bash
+node src/publish.mjs page
+```
+
+Open the address it prints. The page is in English and Thai:
+
+1. **Choose the folder** of the finished build. The page looks for what usually goes wrong: no `index.html`, addresses that start with `/`, missing files, file kinds that are not accepted, secret keys. It leaves out source maps, hidden files and `node_modules`.
+2. **Send the files**, as a new game or as a new version. You see the result of the check and a link to play it yourself.
+3. **Fill in the details** and send the game to the team.
+
+The program runs only on your computer. It keeps the key to itself: the page never gets it, and other sites cannot use it. Without `ONEPLAY_KEY` you can still pack and save the zip.
+
+The same check in the terminal: `node src/publish.mjs pack dist game.zip`.
+
+**ภาษาไทย:** รันคำสั่งข้างบนแล้วเปิดที่อยู่ที่แสดง เลือกโฟลเดอร์เกมที่ build เสร็จแล้ว หน้านี้จะตรวจไฟล์ แพ็กเป็น zip และส่งเข้า One Play ผ่าน API ให้
 
 ## Try the draft shop on your computer
 
@@ -74,6 +93,8 @@ if (r.status === 'paid') await op.shop.use('potion', { key: 'round-1' })
 | [docs/publish-api.md](docs/publish-api.md) | Full guide of the Publish API: fields, lists, limits, errors |
 | [openapi.json](openapi.json) | The Publish API for machines (OpenAPI 3.1) |
 | [src/publish.mjs](src/publish.mjs) | Client and command line tool, no dependencies |
+| [src/pack.mjs](src/pack.mjs) | Check and zip a build, in Node.js and in the browser |
+| [src/desk.mjs](src/desk.mjs), [pack/](pack/) | The packing page and its small local server |
 | [docs/player-api-draft.md](docs/player-api-draft.md) | Draft of sign-in, shop, receipts, webhooks and earnings |
 | [preview/](preview/) | The draft SDK as a local stand-in, its TypeScript types and an example |
 | [examples/game.json](examples/game.json) | Details of a game, ready to fill in |
