@@ -1,0 +1,16 @@
+{
+  "link": "https://example.com/my-game",
+  "name": "My Game",
+  "maker": "My Studio",
+  "tag": "One sentence: what do you do in this game?",
+  "about": "How it is played, modes, controls.",
+  "cat": "puzzle",
+  "plat": ["web"],
+  "controls": ["keyboard"],
+  "age": 7,
+  "content": [],
+  "price": "free",
+  "cover": "https://example.com/cover.jpg",
+  "shots": [],
+  "agree": false
+}

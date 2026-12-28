@@ -1,0 +1,15 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import http from 'node:http'; import { readFile, access } from 'node:fs/promises'
+import { client, OnePlayError } from '../src/publish.mjs'
+const serve = async f => { const s = http.createServer(f); await new Promise(r => s.listen(0, '127.0.0.1', r)); return { site: 'http://127.0.0.1:' + s.address().port, close: () => s.close() } }
+test('upload waits for the check and sends the key only in the header', async () => {
+  let n = 0; const s = await serve((q, r) => { assert.equal(q.headers.authorization, 'Bearer k'); assert.ok(!q.url.includes('k=')); r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(q.method === 'POST' ? { id: 7, host: 'h', status: 'checking' } : { id: 7, status: ++n < 2 ? 'checking' : 'ready' })) })
+  const b = await client({ key: 'k', site: s.site }).upload(Buffer.from('PK'), { name: 'A b', wait: 1 }); assert.deepEqual([b.status, b.host, n], ['ready', 'h', 2]); s.close()
+})
+test('mistakes come back in words', async () => { const s = await serve((_q, r) => { r.statusCode = 422; r.end('{"error":"check","problems":["name: too short"]}') }); await assert.rejects(client({ key: 'k', site: s.site }).send({}), e => e instanceof OnePlayError && e.status === 422 && /too short/.test(e.message)); s.close() })
+test('the key does not follow a redirect and does not go over plain http', async () => { const s = await serve((_q, r) => { r.statusCode = 302; r.setHeader('location', 'http://127.0.0.1:9/'); r.end() }); await assert.rejects(client({ key: 'k', site: s.site }).whoami()); s.close(); assert.throws(() => client({ key: 'k', site: 'http://example.com' }), /https/) })
+test('draft shop: confirm, cancel, too few credits, one key counts once', async () => {
+  await import('../preview/oneplay.js'); const O = globalThis.OnePlay, op = await O.init({ game: 'g', items: [{ id: 'p', credits: 5, kind: 'use' }, { id: 's', credits: 90, kind: 'keep' }, { id: 'x', credits: 20, kind: 'use' }] })
+  O.confirm = () => false; assert.equal((await op.shop.buy('p')).status, 'cancelled'); O.confirm = () => true; assert.equal((await op.shop.buy('p')).status, 'paid'); assert.equal((await op.shop.buy('s')).status, 'paid'); assert.equal((await op.shop.buy('s')).status, 'unavailable'); assert.equal((await op.shop.buy('x')).status, 'short')
+  assert.deepEqual(await op.shop.use('p', { key: 'r1' }), { ok: true, left: 0 }); assert.deepEqual(await op.shop.use('p', { key: 'r1' }), { ok: true, left: 0 }); assert.equal((await op.shop.use('p', { key: 'r2' })).ok, false); await assert.rejects(O.init({ game: '' }))
+})
+test('every local link in the documents leads somewhere', async () => { for (const f of ['README.md', 'AGENTS.md', 'docs/player-api-draft.md', 'llms.txt']) for (const [, l] of (await readFile(f, 'utf8')).matchAll(/\]\(([^)#]+)[^)]*\)/g)) { const p = l.replace('https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/', '/'); if (/^https?:/.test(p)) continue; await access(new URL(p.startsWith('/') ? '..' + p : '../' + (f.includes('/') ? 'docs/' : '') + p, import.meta.url)) } })
