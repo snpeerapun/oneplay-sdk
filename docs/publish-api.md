@@ -8,6 +8,7 @@ This file is written for AI assistants and scripts. The person you work for owns
 
 | The game | What to do |
 |---|---|
+| Does not exist yet | **Write it first**: go to [Write a game](#write-a-game). Then B |
 | Is already on a website or in an app store | **A. Send the link**: go to [Send a game](#send-a-game) |
 | Is a folder of files (HTML and JavaScript, or a web build from Unity, Godot, Phaser, Three.js …) with no website | **B. Send the files**: do [Host the files here](#host-the-files-here) first. It gives you a link. Then send the game with that link |
 | Needs its own server, an online account, the camera or a payment page | **A** only. A game hosted here has no internet |
@@ -26,6 +27,69 @@ Every request needs this header:
 ```
 Authorization: Bearer $ONEPLAY_KEY
 ```
+
+## Write a game
+
+For a person who has an idea but no game yet. Skip this part when the game is finished.
+
+1. **Agree on the game first.** Ask what the player does, how a round ends, who it is for and which language. Show a short plan and start after they say yes.
+2. **Choose simple tools.** Plain HTML, CSS and JavaScript with a canvas is enough for most games. Phaser (2D), Three.js (3D) and Vite work too. Put every library in the build: a hosted game cannot load anything from another site.
+3. **Follow the rules of a hosted game** from the first line: [What works in a hosted game](#what-works-in-a-hosted-game). No internet, no `eval`, only relative addresses.
+4. **Make it playable everywhere.** It fills the window and redraws when the size changes, runs on a phone and a computer, and has large touch buttons next to the keyboard. Start sound after the first tap or key. Pause when the page is hidden.
+5. **Save in `localStorage`** and expect it to be empty. Take the first language from `navigator.language`.
+6. **Test it.** Open the finished build through a local web server, with the network of the browser switched off, at 390×844 and 1280×720. Play a whole round. The console shows no errors.
+7. **Take the cover and the other pictures** from the running game. Then [host the files](#host-the-files-here).
+
+A small start, `index.html`:
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Game</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#123}canvas{display:block;width:100%;height:100%;touch-action:none}</style>
+<canvas id="view"></canvas>
+<script type="module" src="./game.js"></script>
+</html>
+```
+
+`game.js`:
+
+```js
+const view = document.getElementById('view'), pen = view.getContext('2d')
+let best = Number(localStorage.getItem('best')) || 0, score = 0, last = 0, wide = 0, high = 0
+const dot = { x: 0.5, y: 0.5 }
+new ResizeObserver(() => {
+  const scale = Math.min(devicePixelRatio || 1, 2)
+  wide = view.clientWidth; high = view.clientHeight
+  view.width = wide * scale; view.height = high * scale
+  pen.setTransform(scale, 0, 0, scale, 0, 0)
+}).observe(view)
+view.addEventListener('pointerdown', e => {
+  if (Math.hypot(e.offsetX - dot.x * wide, e.offsetY - dot.y * high) > 40) return
+  score++
+  if (score > best) localStorage.setItem('best', String(best = score))
+  dot.x = 0.15 + Math.random() * 0.7; dot.y = 0.2 + Math.random() * 0.6
+})
+function frame(now) {
+  const step = Math.min((now - last) / 1000, 0.05); last = now   // seconds since the last picture: move things by speed * step
+  pen.clearRect(0, 0, wide, high)
+  pen.fillStyle = '#fc5'; pen.beginPath(); pen.arc(dot.x * wide, dot.y * high, 32, 0, 7); pen.fill()
+  pen.fillStyle = '#fff'; pen.font = '20px sans-serif'; pen.fillText(score + ' / ' + best, 20, 36)
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+```
+
+### SDK and machine-readable files
+
+| File | What it is for |
+|---|---|
+| [SDK on GitHub](https://github.com/snpeerapun/oneplay-sdk) | Checks and packs a build, sends it, and announces updates. Node.js 22, nothing to install |
+| [openapi.json](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/openapi.json) | Every request on this page, in OpenAPI 3.1 |
+| [llms.txt](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/llms.txt) | Short index of the SDK for AI assistants |
+| [Player API (draft)](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/docs/player-api-draft.md) | Sign-in, item shop and credits inside a game. **Not on the live site yet**: do not release a game that needs it |
 
 ## Send a game
 
