@@ -17,6 +17,8 @@ export async function check(all) {
   const page = keep.filter(f => /(^|\/)index\.html$/.test(f.path)).sort((a, b) => a.path.split('/').length - b.path.split('/').length || (a.path < b.path ? -1 : 1))[0]
   if (!page) { bad('index'); return { files: [], left, errors, warnings, bytes: 0 } }
   const root = page.path.slice(0, -'index.html'.length), files = keep.filter(f => f.path.startsWith(root)).map(f => ({ ...f, path: f.path.slice(root.length) })); left.push(...keep.filter(f => !f.path.startsWith(root)).map(f => f.path))
+  // the project itself was chosen: one clear answer instead of a complaint about every source file
+  if (files.some(f => /^(package\.json|vite\.config\.\w+)$/.test(f.path))) { bad('source'); return { files: [], left, errors, warnings, bytes: 0 } }
   const names = new Map(); let bytes = 0
   for (const f of files) {
     bytes += f.size; const low = f.path.toLowerCase()
@@ -28,7 +30,7 @@ export async function check(all) {
   if (errors.length) return { files, left, errors, warnings, bytes }
   const has = new Set(files.map(f => f.path)), text = async f => new TextDecoder().decode(await f.read())
   const html = await text(files.find(f => f.path === 'index.html'))
-  if (has.has('package.json') || /<script[^>]+src=["'][^"']+\.(tsx?|jsx)["']/i.test(html)) bad('source')
+  if (/<script[^>]+src=["'][^"']+\.(tsx?|jsx)["']/i.test(html)) bad('source')
   for (const [, u] of html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<(?:script|link|img|audio|video|source)\b[^>]*?\s(?:src|href)=["']([^"']+)["']/gi)) {
     if (/^(data:|blob:|#)/i.test(u)) continue
     if (/^(https?:)?\/\//i.test(u)) note('away', 'index.html', u.slice(0, 120)); else if (u.startsWith('/')) bad('root', 'index.html', u.slice(0, 120))
