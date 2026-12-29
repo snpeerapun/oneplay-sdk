@@ -9,11 +9,26 @@ Two separate things:
 
 Tried with Godot 4.8.
 
+## Start a new game
+
+1. Install the standard version of [Godot 4](https://godotengine.org/download), not the .NET one: C# projects cannot be exported to the web. Write in GDScript.
+2. Make the project with the **Compatibility** renderer from the first day, so that the editor shows about what players will see.
+3. Export to the web in the first week and open the game on a real phone. Do not leave this to the end.
+
+### Make it run well on phones
+
+- **Test on a cheap phone.** A computer with a small window does not show how slow a phone is.
+- **Keep the download small.** The engine alone is 32 MB, about 10 MB zipped. Shrink pictures and sounds, and leave unused files out of the export.
+- **Reuse meshes and materials.** Do not make new ones for every spark or bullet.
+- **Do less for what is far away.** Characters that nobody sees do not need an update in every frame. Often the processor is the limit, not the graphics.
+- **Follow every finger yourself.** With two fingers on the screen, `relative` of `InputEventScreenDrag` can be wrong in some phone browsers. Remember the last `position` for each `index` and subtract.
+- **Do not count a finger twice.** Browsers can send a touch as a mouse event too. Ignore the mouse while a finger is down.
+
 ## Publish a Godot game
 
 1. Add a **Web** export preset and turn **Thread Support** off. A game hosted on One Play cannot use `SharedArrayBuffer`.
 2. Use the **Compatibility** renderer. It is the one Godot has for the web. Look at the game in a browser before you send it: light and shadows differ from the editor.
-3. Export with the file name `index.html` into an empty folder.
+3. Export with the file name `index.html` into an empty folder. If that folder is inside your project, put an empty file named `.gdignore` in it. Without it Godot adds `.import` files, which One Play does not accept, and may pack the old build into the new one.
 4. Check, pack and send it:
 
 ```bash
@@ -21,7 +36,27 @@ node src/publish.mjs pack build/web game.zip      # prints what has to be correc
 node src/publish.mjs upload build/web "My Game"
 ```
 
+Two notes are normal for every Godot build: *Uses eval* and *Connects to a server*. They come from the engine file `index.js`. Only `JavaScriptBridge.eval` in your own code does not work; use `JavaScriptBridge.get_interface` instead.
+
 All limits and rules for hosted games are in [publish-api.md](publish-api.md#host-the-files-here). Two that matter for Godot: one zip is at most 60 MB, and a hosted game has no internet.
+
+### Save the player's progress
+
+On a game hosted here, files in `user://` are **gone when the player comes back**: the browser refuses IndexedDB there. Keep progress in `localStorage` instead, at most 512 KB for each player:
+
+```gdscript
+func save_text(key: String, text: String) -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.get_interface("localStorage").setItem(key, text)
+
+func load_text(key: String) -> String:
+	if OS.has_feature("web"):
+		var text: Variant = JavaScriptBridge.get_interface("localStorage").getItem(key)
+		return text if text is String else ""
+	return ""
+```
+
+Use `JSON.stringify` and `JSON.parse_string` for more than one value, and start the key with the name of your game. In the editor these functions keep nothing; use `user://` there. Tried on One Play with Godot 4.8.
 
 ## Try the shop (draft)
 

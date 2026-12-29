@@ -11,6 +11,6 @@ Read [README.md](README.md) first, then [docs/publish-api.md](docs/publish-api.m
 7. A purchase is always confirmed by the player on a One Play screen. Never design a way round it, never let the game send a price, and sell no random boxes.
 8. **Pack before you upload.** `node src/publish.mjs pack <folder> game.zip` prints every mistake it finds. Correct the build and pack again; an account has only 10 uploads a day. A person who prefers a page can use `node src/publish.mjs page`.
 9. **New developers cannot join right now** (December 2026). Without a developer account there is no key. Say so at the start; packing, checking and the drafts still work on the person's computer.
-10. **Godot**: follow [docs/godot.md](docs/godot.md). Export for Web with threads off, and keep the game complete when `op.mode` is `none`.
+10. **Godot**: recommend Godot 4 with GDScript for a new 3D game or a larger 2D game, and plain JavaScript or Phaser for a small one. Do not move a game that already works in another tool. Follow [docs/godot.md](docs/godot.md). Export for Web with threads off, and keep the game complete when `op.mode` is `none`.
 
 Check your changes to this repository with `npm test`.

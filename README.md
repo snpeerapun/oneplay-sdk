@@ -41,6 +41,20 @@ Do not release a game that depends on a draft part. Its names and rules may stil
 3. The game or its server checks the receipt before it hands over the item.
 4. Developers earn a share of what players spend from credits they bought. The rate and payout rules are **not decided yet**.
 
+## Making a new game? We recommend Godot 4
+
+One Play takes any game that runs in the browser, whatever it was made with. If you have not started yet, choose by the kind of game:
+
+| Your game | Use |
+|---|---|
+| 3D, or 2D with many scenes, physics, animation or a controller | **[Godot 4](https://godotengine.org) (recommended).** Free and open source, no share of your income, and it exports to the web |
+| Small 2D, puzzle, quiz, card game | Plain JavaScript or Phaser. The download is much smaller, so it opens faster |
+| Already made with Unity, Three.js or another tool | Stay with it. There is no need to move |
+
+Write Godot games in **GDScript**: Godot 4 projects in C# cannot be exported to the web. Settings, phone advice and publishing are in [docs/godot.md](docs/godot.md).
+
+**ภาษาไทย:** ถ้ากำลังจะเริ่มเกมใหม่ เราแนะนำ **Godot 4** โดยเฉพาะเกม 3D หรือเกมที่มีหลายฉาก ใช้ฟรี ไม่หักส่วนแบ่งรายได้ และส่งออกเป็นเว็บได้ ให้เขียนด้วย GDScript เพราะ C# ใน Godot 4 ส่งออกเป็นเว็บไม่ได้ ส่วนเกม 2D เล็ก ๆ ใช้ JavaScript หรือ Phaser จะเปิดเร็วกว่า เกมที่ทำด้วยเครื่องมืออื่นอยู่แล้วไม่ต้องย้าย
+
 ## Publish a game in four steps
 
 Needs Node.js 22 or newer. There is nothing to install.

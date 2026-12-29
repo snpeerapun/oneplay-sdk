@@ -11,6 +11,7 @@
 - [OpenAPI](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/openapi.json): the same API for machines
 - [Client and command line](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/src/publish.mjs): Node.js, no dependencies
 - [Pack a build](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/src/pack.mjs): checks a finished build and makes the zip. `node src/publish.mjs pack <folder> game.zip`, or `node src/publish.mjs page` for a page in the browser
+- [Which tool for a new game](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/docs/godot.md): Godot 4 is recommended for 3D and larger 2D games; setup and phone advice
 - [Example details](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/examples/game.json)
 
 ## Draft
