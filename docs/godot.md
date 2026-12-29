@@ -1,11 +1,12 @@
 # Godot 4
 
-Two separate things:
+Three separate things:
 
 | What you want | State |
 |---|---|
 | Put a Godot web build on One Play | **Available.** See [Publish](#publish-a-godot-game) |
 | Sell items for credits inside the game | **Draft.** Test credits on your computer. On the live site it works only in games made by the One Play team |
+| Run the same project in the One Play phone app, by the engine itself and without a web page | **Draft.** Only games made by the One Play team, on Android. See [One project](#one-project-for-the-browser-and-the-app) |
 
 Tried with Godot 4.8.
 
@@ -42,21 +43,45 @@ All limits and rules for hosted games are in [publish-api.md](publish-api.md#hos
 
 ### Save the player's progress
 
-On a game hosted here, files in `user://` are **gone when the player comes back**: the browser refuses IndexedDB there. Keep progress in `localStorage` instead, at most 512 KB for each player:
+On a game hosted here, files in `user://` are **gone when the player comes back**: the browser refuses IndexedDB there. `oneplay.gd` keeps small texts in the right place for you, `localStorage` on the web and `user://` everywhere else:
 
 ```gdscript
-func save_text(key: String, text: String) -> void:
-	if OS.has_feature("web"):
-		JavaScriptBridge.get_interface("localStorage").setItem(key, text)
-
-func load_text(key: String) -> String:
-	if OS.has_feature("web"):
-		var text: Variant = JavaScriptBridge.get_interface("localStorage").getItem(key)
-		return text if text is String else ""
-	return ""
+OnePlay.write_text("my-game.save", JSON.stringify(progress))        # false when the device keeps nothing
+var progress: Variant = JSON.parse_string(OnePlay.read_text("my-game.save"))   # null when there is none
 ```
 
-Use `JSON.stringify` and `JSON.parse_string` for more than one value, and start the key with the name of your game. In the editor these functions keep nothing; use `user://` there. Tried on One Play with Godot 4.8.
+A web page keeps at most 512 KB for each player. Start the key with the name of your game. The page needs `oneplay-godot.js`, see [The web page](#the-web-page).
+
+## One project for the browser and the app
+
+Computers play the web build. In the One Play app the engine runs the game itself, without a browser, so `JavaScriptBridge` has nothing to talk to there. Never ask the browser yourself: these calls work in both, and in the editor, also before `begin()`.
+
+| Call | Browser | One Play app | Editor or a computer |
+|---|---|---|---|
+| `OnePlay.place()` | `"web"` | `"app"` | `"local"` |
+| `OnePlay.language()` | Chosen on One Play, else the browser's | Chosen in the app | The machine's |
+| `OnePlay.rooms(local)` | Address of the game's own room server | The same server | The address you give |
+| `OnePlay.invited()` | Room code of a friend's link, or `""` | `""` for now | `""` |
+| `OnePlay.room_link(code)` | A link that opens this room | The same link | Only the code |
+| `OnePlay.menu_ready()` | Event `oneplay-ready` on `window` | Takes the loading picture away | Nothing |
+| `OnePlay.leave()` | The game's page on One Play | Closes the game | Ends the program |
+| `OnePlay.write_text(key, text)`, `read_text(key)`, `drop_text(key)` | `localStorage` | `user://`, a folder for each game | `user://` |
+
+```gdscript
+func _ready() -> void:
+	lang = OnePlay.language()
+	add_child(menu)
+	await get_tree().process_frame
+	OnePlay.menu_ready()
+```
+
+Buying, using, scores and saves with the account are the same commands in both, see below. In the app the purchase card is drawn by the app.
+
+Check a project before you send it. It finds direct calls to the browser, an old copy of the SDK, the wrong renderer and threads:
+
+```bash
+node src/godot.mjs check path/to/project
+```
 
 ## Try the shop (draft)
 
@@ -94,7 +119,7 @@ func _on_drink_pressed() -> void:
 | `mode` | When | What happens |
 |---|---|---|
 | `test` | The editor or a debug build | A test player with 100 test credits, kept in `user://`. No account and no money |
-| `site` | A web build that finds the shop on its One Play page | The site has the items, the prices and the bag. The list in your code is not used |
+| `site` | A web build that finds the shop on its One Play page, or a game inside the One Play app | The site has the items, the prices and the bag. The list in your code is not used |
 | `none` | A release build anywhere else, **also a game you host on One Play today** | Nothing is sold. `buy` answers `unavailable` |
 
 A game must be complete and playable in mode `none`. Hide the shop there.
@@ -106,10 +131,13 @@ A game must be complete and playable in mode `none`. Hide the shop there.
 | `await op.begin(game, list)` | Call once, before the others |
 | `op.sells(id)`, `op.owned(id)`, `op.items` | What is sold and how many the player has |
 | `op.player` | The username, or `""` without an account |
+| `op.sex` | `"m"`, `"f"` or `""` (not said). Picks the first figure and free clothes of a new player; the player can change them. Other players get the chosen figure, never this value |
 | `await op.buy(id)` | `"paid"`, `"cancelled"`, `"login"` or `"unavailable"` |
 | `await op.use(id)` | `true` when one was used up |
 | `await op.refresh()` | Reads the bag again |
 | `op.login()` | Opens the sign-in page of One Play and comes back to the game |
+| `await op.load_saves()` | Mode `site` and `test`. The player's saves kept with the account: `{ who, slots }`, or `null` without an account or connection. Not switched on yet on the live site |
+| `await op.store_save(slot, data, rev)` | `slot` is `"me"` or `"round"`, `data` a Dictionary under 48 KB or `null`. `{ rev }`, `{ newer }` when another device wrote since, or `null` |
 | `await op.start_round(board)`, `await op.end_round(score)` | Score table, mode `site` only. Elsewhere `end_round` answers `null` |
 
 For automatic tests, answer the question of the stand-in in code: `op.confirm = func(item, credits): return true`.
@@ -122,4 +150,4 @@ For mode `site` the page also needs [godot/oneplay-godot.js](../godot/oneplay-go
 <script src="oneplay-godot.js"></script>
 ```
 
-It is not needed for testing.
+It is not needed for testing, and not in the app. For your loading picture, listen to `oneplay-ready`. `OnePlayGodot.phone()` is true on a phone or tablet: ask it before you start the engine, if phones should play somewhere else.

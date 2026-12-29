@@ -19,6 +19,7 @@ Connect a game to [One Play](https://play.oneable.co.th), a store of games that 
 | Command line tool and JavaScript client for the above | **Available** | [src/publish.mjs](src/publish.mjs) |
 | Player sign-in, item shop, credits inside your game | **Draft.** Runs on your computer with test credits. The live shop is open only to games made by the One Play team | [docs/player-api-draft.md](docs/player-api-draft.md), [preview/](preview/) |
 | The same shop for Godot 4 | **Draft**, as above | [docs/godot.md](docs/godot.md), [godot/](godot/) |
+| One Godot project for the browser and the One Play app, where the engine runs without a page | **Draft**, One Play team only, Android | [docs/godot.md](docs/godot.md#one-project-for-the-browser-and-the-app) |
 | Server API for orders, webhooks, developer earnings | **Draft.** Design only, no code | [docs/player-api-draft.md](docs/player-api-draft.md) |
 
 Do not release a game that depends on a draft part. Its names and rules may still change.

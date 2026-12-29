@@ -16,7 +16,7 @@
 
 ## Draft
 - [Player API draft](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/docs/player-api-draft.md): sign-in, shop, receipts, webhooks, earnings
-- [Godot 4](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/docs/godot.md): publishing a web build (available) and the draft shop
+- [Godot 4](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/docs/godot.md): publishing a web build (available), the draft shop, and one project for the browser and the phone app (draft)
 - [Godot script](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/godot/oneplay.gd)
 - [Types](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/preview/oneplay.d.ts)
 - [Local stand-in](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/preview/oneplay.js): test credits in one browser

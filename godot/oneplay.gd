@@ -8,6 +8,8 @@ extends Node
 ##   if await op.use("potion"): drink()                   # one is used up; false when the bag is empty
 ##
 ## On One Play (a web build, with oneplay-godot.js in its page) the server keeps the bag and the list above is not used.
+## Inside the One Play app the engine runs the game itself, without a page: the same questions go to the app (OnePlayHost) and are answered like the page does.
+## Never ask the browser or the app yourself: place(), language(), rooms(), menu_ready(), leave(), write_text() below know the way in each of them.
 ## While you build the game there is a stand-in: a test player with 100 test credits, kept in user://. No account, no money.
 ## A finished build away from One Play sells nothing: mode is "none".
 
@@ -15,30 +17,116 @@ signal changed ## what the player owns is different now
 
 var mode := "none" ## "site", "test" or "none"
 var player := "" ## the username, or "" for a visitor without an account
+var sex := "" ## "m", "f" or "" (not said, or no account): only for the first figure and free clothes of a new player, who can change them in the game. Send other players the chosen figure, never this
 var items := {} ## id -> { id, name, credits, count, kind ("keep" or "use"), owned }
 ## tests only: answers the question of the stand-in, func(item: Dictionary, credits: int) -> bool
 var confirm := Callable()
 var test_credits := 100
 var lang := "en"
 
-signal _answered(id: int, text: String)
+## The One Play app round this game, or null in a browser and on a computer: lang(), rooms() (address of the rooms), ready() (the menu stands, the loading picture may go), quit(), login().
+static func app() -> Object:
+	return Engine.get_singleton("OnePlayHost") if Engine.has_singleton("OnePlayHost") else null
+
+## The browser's window, or null when the game does not run in a page. Games ask here and never use JavaScriptBridge themselves, so that the same code runs in the app.
+static func page() -> JavaScriptObject:
+	return JavaScriptBridge.get_interface("window") if OS.has_feature("web") else null
+
+## A function the page can call, with an Array of what it was given; keep the answer in a variable as long as it is needed. null without a page.
+static func callback(fn: Callable) -> JavaScriptObject:
+	return JavaScriptBridge.create_callback(fn) if OS.has_feature("web") else null
+
+# ---------- the place the game runs in: the same calls in a browser, in the One Play app and on your computer. Ready for use before begin()
+
+## "app": the engine runs the game inside the One Play app. "web": a browser. "local": the editor or a build on a computer.
+static func place() -> String:
+	return "app" if app() else ("web" if OS.has_feature("web") else "local")
+
+## The two-letter language the player chose on One Play, else that of the browser or the machine.
+static func language() -> String:
+	var l := str(app().lang()) if app() else (str(_web().lang()) if _web("lang") else "")
+	return (l if l else OS.get_locale_language()).left(2).to_lower()
+
+## Address of this game's own room server on One Play, for a WebSocketPeer. "local" gets what you give, such as "ws://127.0.0.1:5331/ws".
+static func rooms(local := "") -> String:
+	return str(app().rooms()) if app() else (str(_web().rooms()) if _web("rooms") else local)
+
+## The code of the room of a friend's link that opened the game, or "". The app does not pass one on yet.
+static func invited() -> String:
+	return str(_web().room()) if not app() and _web("room") else ""
+
+## A link that opens the game on One Play in this room, for a friend anywhere; only the code when there is no One Play around the game.
+static func room_link(code: String) -> String:
+	var u := rooms()
+	return "http" + u.trim_suffix("ws").substr(2) + "?room=" + code if u else code
+
+## Say that the menu is drawn: the app takes its loading picture away, a page hears the event "oneplay-ready". Call it one frame after the menu was added.
+static func menu_ready() -> void:
+	if app():
+		app().ready()
+	elif _web("ready"):
+		_web().ready()
+
+## Back to One Play; ends the program on a computer. Ask the player and keep the game first.
+static func leave() -> void:
+	if app():
+		app().quit()
+	elif _web("leave"):
+		_web().leave()
+	elif not OS.has_feature("web"):
+		(Engine.get_main_loop() as SceneTree).quit()
+
+## Small texts kept on this device: the browser's localStorage on the web (user:// is lost there), user:// in the app and on a computer. Start the key with the name of your game. False when the device keeps nothing.
+static func write_text(key: String, text: String) -> bool:
+	if OS.has_feature("web"):
+		return bool(_web().write(key, text)) if _web("write") else false
+	var f := FileAccess.open(_path(key) + "~", FileAccess.WRITE) # a game stopped in the middle leaves the old one whole
+	if not f or not f.store_string(text):
+		return false
+	f.close()
+	return DirAccess.rename_absolute(_path(key) + "~", _path(key)) == OK
+
+static func read_text(key: String) -> String: ## "" when there is none
+	if OS.has_feature("web"):
+		return str(_web().read(key)) if _web("read") else ""
+	return FileAccess.get_file_as_string(_path(key)) if FileAccess.file_exists(_path(key)) else ""
+
+static func drop_text(key: String) -> void:
+	if OS.has_feature("web"):
+		if _web("drop"):
+			_web().drop(key)
+	elif FileAccess.file_exists(_path(key)):
+		DirAccess.remove_absolute(_path(key))
+
+static func _path(key: String) -> String:
+	return "user://" + key.validate_filename() + ".txt"
+
+## oneplay-godot.js of the page; null without it, or when it is an older one that has no such function
+static func _web(has := "") -> JavaScriptObject:
+	var w: JavaScriptObject = JavaScriptBridge.get_interface("OnePlayGodot") if OS.has_feature("web") else null
+	return w if w and (not has or w[has] != null) else null
+
+signal _answered
 var _n := 0
+var _got := {} ## id -> the answer; it may be there before anybody waits for it
 var _cb: JavaScriptObject
-var _js: JavaScriptObject
+var _js: Object ## the page, or the app
 var _file := ""
 var _list: Array = []
 var _busy := false
 
 func begin(game: String, list: Array = [], keep := true) -> void:
 	_list = list
+	if app():
+		_js = app()
+		_js.connect("answered", _answer)
+		await _site()
+		return
 	if OS.has_feature("web"):
 		_js = JavaScriptBridge.get_interface("OnePlayGodot")
 		if _js and _js.here():
-			mode = "site"
-			_cb = JavaScriptBridge.create_callback(func(a: Array) -> void: _answered.emit(int(a[0]), str(a[1])))
-			var me: Variant = await _ask("me")
-			player = str(me.name) if me is Dictionary and me.get("name") else ""
-			await refresh()
+			_cb = callback(func(a: Array) -> void: _answer(int(a[0]), str(a[1])))
+			await _site()
 			return
 	if not OS.is_debug_build(): # never play money in a finished game
 		return
@@ -53,6 +141,13 @@ func begin(game: String, list: Array = [], keep := true) -> void:
 	for x: Dictionary in list:
 		items[x.id] = { id = x.id, name = x.name, credits = x.credits, count = x.get("count", 1), kind = x.kind, owned = own.get(x.id, 0) }
 	changed.emit()
+
+func _site() -> void:
+	mode = "site"
+	var me: Variant = await _ask("me")
+	player = str(me.name) if me is Dictionary and me.get("name") else ""
+	sex = str(me.sex) if me is Dictionary and me.get("sex") in ["m", "f"] else ""
+	await refresh()
 
 func sells(id: String) -> bool:
 	return items.has(id)
@@ -136,15 +231,54 @@ func end_round(score: int) -> Variant:
 		return run
 	return await _ask("score", "%s %d" % [run, score])
 
+## saves kept with the account, for playing on on another device. Two places: "me" (what stays) and "round" (a round to be continued).
+## Always keep a copy on the device too: these answer null without an account, without a connection, and away from One Play.
+## load_saves: { who, slots = { me = { rev, data, at } } }. "who" names the account: keep the copies on the device apart by it.
+func load_saves() -> Variant:
+	if mode == "site":
+		return await _ask("save_get")
+	if mode == "test" and _file:
+		return { who = "test", slots = _saves() }
+	return null
+
+## rev: the number last read, 0 when there was none. data: a Dictionary of plain values under 48 KB, or null to empty the place.
+## Answers { rev }, or { newer = { rev, data, at } } when another device wrote since: put the two together and store again with that rev; or null.
+func store_save(slot: String, data: Variant, rev: int) -> Variant:
+	if mode == "site":
+		return await _ask("save_set", JSON.stringify({ slot = slot, data = data, rev = rev }))
+	if mode != "test" or not _file:
+		return null
+	var all := _saves()
+	var was: Dictionary = all.get(slot, { rev = 0, data = null, at = 0 })
+	if int(was.rev) != rev:
+		return { newer = was }
+	all[slot] = { rev = rev + 1, data = data, at = int(Time.get_unix_time_from_system() * 1000) }
+	var f := FileAccess.open(_file + ".saves", FileAccess.WRITE)
+	if not f:
+		return null
+	f.store_string(JSON.stringify(all))
+	return { rev = rev + 1 }
+
+func _saves() -> Dictionary:
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(_file + ".saves")) if FileAccess.file_exists(_file + ".saves") else null
+	return d if d is Dictionary else {}
+
 func _ask(what: String, arg := "") -> Variant:
 	_n += 1
 	var id := _n
-	_js.ask(what, arg, id, _cb)
-	while true:
-		var a: Array = await _answered
-		if a[0] == id:
-			return JSON.parse_string(a[1])
-	return null
+	if _js is JavaScriptObject:
+		_js.ask(what, arg, id, _cb)
+	else:
+		_js.ask(what, arg, id)
+	while not _got.has(id):
+		await _answered
+	var text: String = _got[id]
+	_got.erase(id)
+	return JSON.parse_string(text)
+
+func _answer(id: int, text: String) -> void:
+	_got[id] = text
+	_answered.emit()
 
 # ---------- the stand-in
 
