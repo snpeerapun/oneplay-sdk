@@ -2,7 +2,11 @@
 
 Connect a game to [One Play](https://play.oneable.co.th), a store of games that open in the browser.
 
-**ภาษาไทยแบบสั้น:** ชุดเครื่องมือสำหรับนำเกมขึ้น One Play วันนี้ใช้ส่งเกม ฝากไฟล์เกม แก้ข้อมูล และประกาศอัปเดตผ่าน API ได้จริง ส่วนการล็อกอินในเกม ขายไอเทมด้วยเครดิต และรายได้ของผู้พัฒนา ยังเป็นร่าง ลองได้ในเครื่องด้วยเครดิตทดสอบเท่านั้น
+**ภาษาไทยแบบสั้น:** ชุดเครื่องมือสำหรับนำเกมขึ้น One Play วันนี้ใช้ส่งเกม ฝากไฟล์เกม แก้ข้อมูล และประกาศอัปเดตผ่าน API ได้จริง ส่วนการล็อกอินในเกม ขายไอเทมด้วยเครดิต และรายได้ของผู้พัฒนา ยังเป็นร่าง ลองได้ในเครื่องด้วยเครดิตทดสอบเท่านั้น ใช้ได้ทั้ง JavaScript และ Godot 4
+
+> **December 2026: One Play is not taking new developers.** People who already have a developer account can use everything marked *Available*. Without one you cannot make a key yet, but you can pack and check a build and try the drafts on your computer.
+>
+> **ธันวาคม 2026: ยังไม่เปิดรับนักพัฒนาใหม่** ผู้ที่มีบัญชีนักพัฒนาอยู่แล้วใช้ส่วนที่เปิดใช้ได้ตามปกติ คนอื่นยังสร้าง key ไม่ได้ แต่ตรวจและแพ็กเกม และลองส่วนที่เป็นร่างในเครื่องได้
 
 ## What works today
 
@@ -13,7 +17,8 @@ Connect a game to [One Play](https://play.oneable.co.th), a store of games that 
 | Announce an update to players | **Available** | [docs/publish-api.md](docs/publish-api.md#announce-an-update) |
 | Page that checks a finished build, packs it and sends it | **Available** | [Pack and send on a page](#pack-and-send-on-a-page) |
 | Command line tool and JavaScript client for the above | **Available** | [src/publish.mjs](src/publish.mjs) |
-| Player sign-in, item shop, credits inside a game | **Draft.** Runs on your computer with test credits. No real server behind it | [docs/player-api-draft.md](docs/player-api-draft.md), [preview/](preview/) |
+| Player sign-in, item shop, credits inside your game | **Draft.** Runs on your computer with test credits. The live shop is open only to games made by the One Play team | [docs/player-api-draft.md](docs/player-api-draft.md), [preview/](preview/) |
+| The same shop for Godot 4 | **Draft**, as above | [docs/godot.md](docs/godot.md), [godot/](godot/) |
 | Server API for orders, webhooks, developer earnings | **Draft.** Design only, no code | [docs/player-api-draft.md](docs/player-api-draft.md) |
 
 Do not release a game that depends on a draft part. Its names and rules may still change.
@@ -31,7 +36,7 @@ Do not release a game that depends on a draft part. Its names and rules may stil
  your earnings ◀──(4, draft) your share, in baht ─────────────┘
 ```
 
-1. You publish with an **account key** (`op_…`) that you make at <https://play.oneable.co.th/developer/keys>.
+1. You publish with an **account key** (`op_…`) that you make at <https://play.oneable.co.th/developer/keys>. This needs a developer account.
 2. In the draft, a game only *asks* for a purchase. One Play shows the price and the player confirms. A game never sets a price and never takes credits by itself.
 3. The game or its server checks the receipt before it hands over the item.
 4. Developers earn a share of what players spend from credits they bought. The rate and payout rules are **not decided yet**.
@@ -84,6 +89,13 @@ const r = await op.shop.buy('potion')            // the player confirms
 if (r.status === 'paid') await op.shop.use('potion', { key: 'round-1' })
 ```
 
+For Godot 4, copy [godot/oneplay.gd](godot/oneplay.gd) into the project and follow [docs/godot.md](docs/godot.md):
+
+```gdscript
+await op.begin("my-game", [{ id = "potion", name = "Potion", credits = 5, kind = "use", count = 3 }])
+if await op.buy("potion") == "paid": await op.use("potion")
+```
+
 ## Files
 
 | Path | What it is |
@@ -97,6 +109,7 @@ if (r.status === 'paid') await op.shop.use('potion', { key: 'round-1' })
 | [src/desk.mjs](src/desk.mjs), [pack/](pack/) | The packing page and its small local server |
 | [docs/player-api-draft.md](docs/player-api-draft.md) | Draft of sign-in, shop, receipts, webhooks and earnings |
 | [preview/](preview/) | The draft SDK as a local stand-in, its TypeScript types and an example |
+| [docs/godot.md](docs/godot.md), [godot/](godot/) | Godot 4: publishing a web build, and the draft shop |
 | [examples/game.json](examples/game.json) | Details of a game, ready to fill in |
 
 ## Safety

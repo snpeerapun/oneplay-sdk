@@ -1,6 +1,8 @@
 # Player API (draft)
 
-**Nothing on this page exists on the live site.** It is a proposal for feedback. The first two sections can be tried on your computer with [preview/oneplay.js](../preview/oneplay.js). The rest is design only.
+**Your game cannot use this page on the live site yet.** It is a proposal for feedback. The first two sections can be tried on your computer with [preview/oneplay.js](../preview/oneplay.js), or in Godot with [godot/oneplay.gd](godot.md). The rest is design only.
+
+Part of the idea is already in use: see [What runs on the site today](#what-runs-on-the-site-today).
 
 ## Two kinds of games, one set of commands
 
@@ -28,6 +30,28 @@ await op.shop.use('potion', { key: roundId })   // { ok: true, left: 4 }
 - `player.id` is different for each developer. A game never sees an email address, a real name or a credit balance.
 - `key` names the event an item was used for. The same key counts once, however often it is sent.
 - Planned later: `op.save`, `op.scores`, `op.friends`.
+
+## What runs on the site today
+
+Games made by the One Play team already sell items for credits. The page of such a game gets an object `onePlay` from the site. It is smaller than the draft above and has other answers. **Games of other developers do not get it**, hosted or not, so this is for information only.
+
+```js
+const me = await onePlay.me                        // { name } or null
+await onePlay.shop.items()                         // [{ id, name, credits, count, kind, owned }], empty without an account
+await onePlay.shop.buy('potion')                   // 'paid' | 'cancelled' | 'login' | 'unavailable'
+await onePlay.shop.use('potion')                   // true when one was used up
+onePlay.login()                                    // sign in and come back to the game
+```
+
+| | On the site today | Draft |
+|---|---|---|
+| Who can use it | Games of the One Play team | Every accepted game |
+| `buy` answers | One word | `{ status, order, receipt }` |
+| `use` | Item only, answers `true` or `false` | Item and `key`, answers `{ ok, left }` |
+| Items and prices | Kept by One Play | Sent in by the developer, checked by One Play |
+| Order numbers, receipts, webhooks, earnings | None | Planned |
+
+The same in both: One Play shows the price, the player confirms, the server keeps the bag, and the game never sees the credit balance.
 
 ## On your server
 
@@ -78,4 +102,4 @@ An answer other than 2xx is tried again for a day. Remember `id`, so that nothin
 - Prices come from One Play, never from the game. New items and prices are checked before they are sold.
 - The player sees exactly what they get before they pay. No random boxes, no gambling.
 - Games rated 3+ sell nothing.
-- Nothing is sold inside the One Play phone app for now.
+- Inside the One Play phone app credits cannot be topped up for now.

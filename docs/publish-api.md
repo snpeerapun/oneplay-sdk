@@ -2,6 +2,8 @@
 
 One Play (https://play.oneable.co.th) is a list of games. You send the link of a game, or its files, with its details. An AI on our own server checks it, passes anything doubtful to the team, and then it appears on the site.
 
+> **December 2026: One Play is not taking new developers.** People who already have a developer account can use everything on this page. Without one you cannot make a key yet, but you can pack and check a build on your computer.
+
 This file is written for AI assistants and scripts. The person you work for owns the API key and the listing.
 
 ## Which way?
