@@ -15,7 +15,7 @@ export async function packFolder(dir) { const c = await check(await folder(dir))
 
 export async function desk({ port = 4790, key = process.env.ONEPLAY_KEY, site, fetch } = {}) {
   const word = randomBytes(24).toString('base64url'), op = key ? client({ key, site, fetch }) : null
-  /** the games of this account whose files are on One Play: a new version needs their host */
+  /** the games of this account whose files are on Oneable Play: a new version needs their host */
   const hosted = async () => { const l = (await op.games()).games.slice(0, 30), all = await Promise.all(l.map(g => op.game(g.slug).catch(() => null))); return l.flatMap((g, i) => { const h = /\/play\/h-([\w-]+)\/?$/.exec(all[i]?.details?.link ?? '')?.[1]; return h ? [{ host: h, name: g.name, sent: true }] : [] }) }
   const right = q => { const a = Buffer.from(String(q.headers['x-desk'] ?? '')), b = Buffer.from(word); return a.length === b.length && timingSafeEqual(a, b) }
   const read = (q, max) => new Promise((ok, no) => { const l = []; let n = 0; q.on('data', d => { n += d.length; if (n > max) { no(Object.assign(Error('big'), { status: 413 })); q.destroy() } else l.push(d) }); q.on('end', () => ok(Buffer.concat(l))); q.on('error', no) })
@@ -32,7 +32,7 @@ export async function desk({ port = 4790, key = process.env.ONEPLAY_KEY, site, f
       if (q.method === 'POST' && u.pathname === '/do/upload') return json(200, await op.upload(await read(q, MAX.zip), { name: u.searchParams.get('name') || undefined, host: u.searchParams.get('host') || undefined, tries: 0 }))
       if (q.method === 'POST' && u.pathname === '/do/send') return json(200, await op.send(JSON.parse(await read(q, 20e6))))
       json(404, { error: 'none' })
-    } catch (e) { json(e.status ?? 502, { error: e.code ?? 'net', help: e.body?.help ?? (e.status ? undefined : 'One Play did not answer.'), problems: e.problems ?? [] }) }
+    } catch (e) { json(e.status ?? 502, { error: e.code ?? 'net', help: e.body?.help ?? (e.status ? undefined : 'Oneable Play did not answer.'), problems: e.problems ?? [] }) }
   })
   await new Promise((ok, no) => { s.once('error', no); s.listen(port, '127.0.0.1', ok) })
   return { url: `http://127.0.0.1:${s.address().port}/#${word}`, close: () => { s.close(); s.closeAllConnections() } }

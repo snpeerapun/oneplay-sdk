@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Looks at a Godot project before it goes to One Play: does the same code run in a browser and in the app, where the engine runs the game without a page? Reads only. Node.js 20+, no dependencies.
+// Looks at a Godot project before it goes to Oneable Play: does the same code run in a browser and in the app, where the engine runs the game without a page? Reads only. Node.js 20+, no dependencies.
 import { readFile, readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One Play Publish API: client and command line tool. Node.js 20+, no dependencies.
+// Oneable Play Publish API: client and command line tool. Node.js 20+, no dependencies.
 // The key is read from ONEPLAY_KEY and is never printed.
 import { readFile, stat, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'

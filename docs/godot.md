@@ -4,9 +4,9 @@ Three separate things:
 
 | What you want | State |
 |---|---|
-| Put a Godot web build on One Play | **Available.** See [Publish](#publish-a-godot-game) |
-| Sell items for credits inside the game | **Draft.** Test credits on your computer. On the live site it works only in games made by the One Play team |
-| Run the same project in the One Play phone app, by the engine itself and without a web page | **Draft.** Only games made by the One Play team, on Android. See [One project](#one-project-for-the-browser-and-the-app) |
+| Put a Godot web build on Oneable Play | **Available.** See [Publish](#publish-a-godot-game) |
+| Sell items for credits inside the game | **Draft.** Test credits on your computer. On the live site it works only in games made by the Oneable Play team |
+| Run the same project in the Oneable Play phone app, by the engine itself and without a web page | **Draft.** Only games made by the Oneable Play team, on Android. See [One project](#one-project-for-the-browser-and-the-app) |
 
 Tried with Godot 4.8.
 
@@ -27,9 +27,9 @@ Tried with Godot 4.8.
 
 ## Publish a Godot game
 
-1. Add a **Web** export preset and turn **Thread Support** off. A game hosted on One Play cannot use `SharedArrayBuffer`.
+1. Add a **Web** export preset and turn **Thread Support** off. A game hosted on Oneable Play cannot use `SharedArrayBuffer`.
 2. Use the **Compatibility** renderer. It is the one Godot has for the web. Look at the game in a browser before you send it: light and shadows differ from the editor.
-3. Export with the file name `index.html` into an empty folder. If that folder is inside your project, put an empty file named `.gdignore` in it. Without it Godot adds `.import` files, which One Play does not accept, and may pack the old build into the new one.
+3. Export with the file name `index.html` into an empty folder. If that folder is inside your project, put an empty file named `.gdignore` in it. Without it Godot adds `.import` files, which Oneable Play does not accept, and may pack the old build into the new one.
 4. Check, pack and send it:
 
 ```bash
@@ -54,17 +54,17 @@ A web page keeps at most 512 KB for each player. Start the key with the name of 
 
 ## One project for the browser and the app
 
-Computers play the web build. In the One Play app the engine runs the game itself, without a browser, so `JavaScriptBridge` has nothing to talk to there. Never ask the browser yourself: these calls work in both, and in the editor, also before `begin()`.
+Computers play the web build. In the Oneable Play app the engine runs the game itself, without a browser, so `JavaScriptBridge` has nothing to talk to there. Never ask the browser yourself: these calls work in both, and in the editor, also before `begin()`.
 
-| Call | Browser | One Play app | Editor or a computer |
+| Call | Browser | Oneable Play app | Editor or a computer |
 |---|---|---|---|
 | `OnePlay.place()` | `"web"` | `"app"` | `"local"` |
-| `OnePlay.language()` | Chosen on One Play, else the browser's | Chosen in the app | The machine's |
+| `OnePlay.language()` | Chosen on Oneable Play, else the browser's | Chosen in the app | The machine's |
 | `OnePlay.rooms(local)` | Address of the game's own room server | The same server | The address you give |
 | `OnePlay.invited()` | Room code of a friend's link, or `""` | `""` for now | `""` |
 | `OnePlay.room_link(code)` | A link that opens this room | The same link | Only the code |
 | `OnePlay.menu_ready()` | Event `oneplay-ready` on `window` | Takes the loading picture away | Nothing |
-| `OnePlay.leave()` | The game's page on One Play | Closes the game | Ends the program |
+| `OnePlay.leave()` | The game's page on Oneable Play | Closes the game | Ends the program |
 | `OnePlay.write_text(key, text)`, `read_text(key)`, `drop_text(key)` | `localStorage` | `user://`, a folder for each game | `user://` |
 
 ```gdscript
@@ -119,8 +119,8 @@ func _on_drink_pressed() -> void:
 | `mode` | When | What happens |
 |---|---|---|
 | `test` | The editor or a debug build | A test player with 100 test credits, kept in `user://`. No account and no money |
-| `site` | A web build that finds the shop on its One Play page, or a game inside the One Play app | The site has the items, the prices and the bag. The list in your code is not used |
-| `none` | A release build anywhere else, **also a game you host on One Play today** | Nothing is sold. `buy` answers `unavailable` |
+| `site` | A web build that finds the shop on its Oneable Play page, or a game inside the Oneable Play app | The site has the items, the prices and the bag. The list in your code is not used |
+| `none` | A release build anywhere else, **also a game you host on Oneable Play today** | Nothing is sold. `buy` answers `unavailable` |
 
 A game must be complete and playable in mode `none`. Hide the shop there.
 
@@ -135,7 +135,7 @@ A game must be complete and playable in mode `none`. Hide the shop there.
 | `await op.buy(id)` | `"paid"`, `"cancelled"`, `"login"` or `"unavailable"` |
 | `await op.use(id)` | `true` when one was used up |
 | `await op.refresh()` | Reads the bag again |
-| `op.login()` | Opens the sign-in page of One Play and comes back to the game |
+| `op.login()` | Opens the sign-in page of Oneable Play and comes back to the game |
 | `await op.load_saves()` | Mode `site` and `test`. The player's saves kept with the account: `{ who, slots }`, or `null` without an account or connection. Not switched on yet on the live site |
 | `await op.store_save(slot, data, rev)` | `slot` is `"me"` or `"round"`, `data` a Dictionary under 48 KB or `null`. `{ rev }`, `{ newer }` when another device wrote since, or `null` |
 | `await op.start_round(board)`, `await op.end_round(score)` | Score table, mode `site` only. Elsewhere `end_round` answers `null` |

@@ -1,6 +1,6 @@
 config_version=5
 [application]
-config/name="One Play SDK test"
+config/name="Oneable Play SDK test"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 [rendering]

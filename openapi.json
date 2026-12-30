@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "One Play Publish API",
+    "title": "Oneable Play Publish API",
     "version": "1",
-    "description": "Put browser games on One Play. Limits and advice: docs/publish-api.md. The player, shop and earnings API is a draft and is not in this file."
+    "description": "Put browser games on Oneable Play. Limits and advice: docs/publish-api.md. The player, shop and earnings API is a draft and is not in this file."
   },
   "servers": [
     {

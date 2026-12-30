@@ -1,4 +1,4 @@
-// Checks a finished web build and packs it as a zip for One Play. Runs in Node.js and in the browser, no dependencies.
+// Checks a finished web build and packs it as a zip for Oneable Play. Runs in Node.js and in the browser, no dependencies.
 // files: [{ path: 'dist/index.html', size, read: async () => Uint8Array }]
 export const MAX = { zip: 60e6, total: 200e6, file: 80e6, files: 2000 }
 // the kinds of files the server accepts
@@ -48,12 +48,12 @@ export const SAY = {
   en: {
     index: 'There is no index.html (lower case) in this folder. Choose the finished build, often called dist or build.', source: 'This looks like source code, not a finished build. Build the game first, then choose the dist folder.', kind: 'This kind of file is not accepted.', name: 'This file name cannot be used.', twice: 'Two names differ only in capital letters.', big: 'This file is over 80 MB.', total: 'All files together are over 200 MB.', many: 'There are more than 2,000 files.', zip: 'The zip is over 60 MB.',
     root: 'This address starts with /, so it will not be found. Make addresses relative (Vite: base: \'./\').', missing: 'This file is named in the page but is not in the folder.', secret: 'A secret key is inside this file. Take it out: every player can read it.',
-    away: 'Comes from another site. It will not load on One Play: put a copy in the folder.', eval: 'Uses eval or new Function. That does not run on One Play.', net: 'Connects to a server. A hosted game has no internet.', store: 'Uses IndexedDB or cookies. Only localStorage works.',
+    away: 'Comes from another site. It will not load on Oneable Play: put a copy in the folder.', eval: 'Uses eval or new Function. That does not run on Oneable Play.', net: 'Connects to a server. A hosted game has no internet.', store: 'Uses IndexedDB or cookies. Only localStorage works.',
   },
   th: {
     index: 'ไม่พบ index.html (ตัวพิมพ์เล็ก) ในโฟลเดอร์นี้ ให้เลือกโฟลเดอร์ที่ build เสร็จแล้ว มักชื่อ dist หรือ build', source: 'โฟลเดอร์นี้น่าจะเป็นซอร์สโค้ด ยังไม่ใช่ตัวที่ build เสร็จ ให้ build เกมก่อนแล้วเลือกโฟลเดอร์ dist', kind: 'ไม่รับไฟล์ชนิดนี้', name: 'ชื่อไฟล์นี้ใช้ไม่ได้', twice: 'มีสองชื่อที่ต่างกันแค่ตัวพิมพ์เล็กใหญ่', big: 'ไฟล์นี้ใหญ่เกิน 80 MB', total: 'ไฟล์รวมกันเกิน 200 MB', many: 'มีไฟล์เกิน 2,000 ไฟล์', zip: 'ไฟล์ zip ใหญ่เกิน 60 MB',
     root: 'ที่อยู่ไฟล์ขึ้นต้นด้วย / จะหาไม่เจอบนเว็บเรา ให้ใช้แบบสัมพัทธ์ (Vite: base: \'./\')', missing: 'หน้าเกมเรียกไฟล์นี้ แต่ไม่มีอยู่ในโฟลเดอร์', secret: 'มีรหัสลับอยู่ในไฟล์นี้ ให้เอาออก เพราะผู้เล่นทุกคนอ่านได้',
-    away: 'โหลดมาจากเว็บอื่น บน One Play จะโหลดไม่ได้ ให้เก็บสำเนาไว้ในโฟลเดอร์', eval: 'ใช้ eval หรือ new Function ซึ่งไม่ทำงานบน One Play', net: 'ต่อเซิร์ฟเวอร์ภายนอก เกมที่ฝากไว้จะไม่มีอินเทอร์เน็ต', store: 'ใช้ IndexedDB หรือคุกกี้ บน One Play ใช้ได้เฉพาะ localStorage',
+    away: 'โหลดมาจากเว็บอื่น บน Oneable Play จะโหลดไม่ได้ ให้เก็บสำเนาไว้ในโฟลเดอร์', eval: 'ใช้ eval หรือ new Function ซึ่งไม่ทำงานบน Oneable Play', net: 'ต่อเซิร์ฟเวอร์ภายนอก เกมที่ฝากไว้จะไม่มีอินเทอร์เน็ต', store: 'ใช้ IndexedDB หรือคุกกี้ บน Oneable Play ใช้ได้เฉพาะ localStorage',
   },
 }
 

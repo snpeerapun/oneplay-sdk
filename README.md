@@ -1,25 +1,27 @@
-# One Play SDK
+# Oneable Play SDK
 
-Connect a game to [One Play](https://play.oneable.co.th), a store of games that open in the browser.
+Connect a game to [Oneable Play](https://play.oneable.co.th), a store of games that open in the browser.
 
-**ภาษาไทยแบบสั้น:** ชุดเครื่องมือสำหรับนำเกมขึ้น One Play วันนี้ใช้ส่งเกม ฝากไฟล์เกม แก้ข้อมูล และประกาศอัปเดตผ่าน API ได้จริง ส่วนการล็อกอินในเกม ขายไอเทมด้วยเครดิต และรายได้ของผู้พัฒนา ยังเป็นร่าง ลองได้ในเครื่องด้วยเครดิตทดสอบเท่านั้น ใช้ได้ทั้ง JavaScript และ Godot 4
+**ภาษาไทยแบบสั้น:** ชุดเครื่องมือสำหรับนำเกมขึ้น Oneable Play วันนี้ใช้ส่งเกม ฝากไฟล์เกม แก้ข้อมูล และประกาศอัปเดตผ่าน API ได้จริง ส่วนการล็อกอินในเกม ขายไอเทมด้วยเครดิต และรายได้ของผู้พัฒนา ยังเป็นร่าง ลองได้ในเครื่องด้วยเครดิตทดสอบเท่านั้น ใช้ได้ทั้ง JavaScript และ Godot 4
 
-> **December 2026: One Play is not taking new developers.** People who already have a developer account can use everything marked *Available*. Without one you cannot make a key yet, but you can pack and check a build and try the drafts on your computer.
+> **December 2026: Oneable Play is not taking new developers.** People who already have a developer account can use everything marked *Available*. Without one you cannot make a key yet, but you can pack and check a build and try the drafts on your computer.
 >
 > **ธันวาคม 2026: ยังไม่เปิดรับนักพัฒนาใหม่** ผู้ที่มีบัญชีนักพัฒนาอยู่แล้วใช้ส่วนที่เปิดใช้ได้ตามปกติ คนอื่นยังสร้าง key ไม่ได้ แต่ตรวจและแพ็กเกม และลองส่วนที่เป็นร่างในเครื่องได้
+
+**New here?** Read [docs/guide.md](docs/guide.md): what a game should do to be accepted, and every service it can use.
 
 ## What works today
 
 | Part | State | Where |
 |---|---|---|
 | Send a game to the store, change it, take it down | **Available** | [docs/publish-api.md](docs/publish-api.md), [openapi.json](openapi.json) |
-| Host the files of a web game on One Play | **Available** | [docs/publish-api.md](docs/publish-api.md#host-the-files-here) |
+| Host the files of a web game on Oneable Play | **Available** | [docs/publish-api.md](docs/publish-api.md#host-the-files-here) |
 | Announce an update to players | **Available** | [docs/publish-api.md](docs/publish-api.md#announce-an-update) |
 | Page that checks a finished build, packs it and sends it | **Available** | [Pack and send on a page](#pack-and-send-on-a-page) |
 | Command line tool and JavaScript client for the above | **Available** | [src/publish.mjs](src/publish.mjs) |
-| Player sign-in, item shop, credits inside your game | **Draft.** Runs on your computer with test credits. The live shop is open only to games made by the One Play team | [docs/player-api-draft.md](docs/player-api-draft.md), [preview/](preview/) |
+| Player sign-in, item shop, credits inside your game | **Draft.** Runs on your computer with test credits. The live shop is open only to games made by the Oneable Play team | [docs/player-api-draft.md](docs/player-api-draft.md), [preview/](preview/) |
 | The same shop for Godot 4 | **Draft**, as above | [docs/godot.md](docs/godot.md), [godot/](godot/) |
-| One Godot project for the browser and the One Play app, where the engine runs without a page | **Draft**, One Play team only, Android | [docs/godot.md](docs/godot.md#one-project-for-the-browser-and-the-app) |
+| One Godot project for the browser and the Oneable Play app, where the engine runs without a page | **Draft**, Oneable Play team only, Android | [docs/godot.md](docs/godot.md#one-project-for-the-browser-and-the-app) |
 | Server API for orders, webhooks, developer earnings | **Draft.** Design only, no code | [docs/player-api-draft.md](docs/player-api-draft.md) |
 
 Do not release a game that depends on a draft part. Its names and rules may still change.
@@ -31,20 +33,20 @@ Do not release a game that depends on a draft part. Its names and rules may stil
                                                                                          │
  players ◀───────────────────────────── play in the browser ◀────────────────────────────┘
      │
-     └─(2, draft) sign in · buy an item with credits ──▶ One Play asks the player to confirm
+     └─(2, draft) sign in · buy an item with credits ──▶ Oneable Play asks the player to confirm
                                                               │
  your server ◀──(3, draft) signed receipt, webhook ───────────┤
  your earnings ◀──(4, draft) your share, in baht ─────────────┘
 ```
 
 1. You publish with an **account key** (`op_…`) that you make at <https://play.oneable.co.th/developer/keys>. This needs a developer account.
-2. In the draft, a game only *asks* for a purchase. One Play shows the price and the player confirms. A game never sets a price and never takes credits by itself.
+2. In the draft, a game only *asks* for a purchase. Oneable Play shows the price and the player confirms. A game never sets a price and never takes credits by itself.
 3. The game or its server checks the receipt before it hands over the item.
 4. Developers earn a share of what players spend from credits they bought. The rate and payout rules are **not decided yet**.
 
 ## Making a new game? We recommend Godot 4
 
-One Play takes any game that runs in the browser, whatever it was made with. If you have not started yet, choose by the kind of game:
+Oneable Play takes any game that runs in the browser, whatever it was made with. If you have not started yet, choose by the kind of game:
 
 | Your game | Use |
 |---|---|
@@ -88,7 +90,7 @@ The program runs only on your computer. It keeps the key to itself: the page nev
 
 The same check in the terminal: `node src/publish.mjs pack dist game.zip`.
 
-**ภาษาไทย:** รันคำสั่งข้างบนแล้วเปิดที่อยู่ที่แสดง เลือกโฟลเดอร์เกมที่ build เสร็จแล้ว หน้านี้จะตรวจไฟล์ แพ็กเป็น zip และส่งเข้า One Play ผ่าน API ให้
+**ภาษาไทย:** รันคำสั่งข้างบนแล้วเปิดที่อยู่ที่แสดง เลือกโฟลเดอร์เกมที่ build เสร็จแล้ว หน้านี้จะตรวจไฟล์ แพ็กเป็น zip และส่งเข้า Oneable Play ผ่าน API ให้
 
 ## Try the draft shop on your computer
 

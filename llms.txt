@@ -1,6 +1,6 @@
-# One Play SDK
+# Oneable Play SDK
 
-> Tools to put browser games on One Play (https://play.oneable.co.th). The Publish API is available. Player sign-in, item shop, credits and developer earnings are a draft that your game cannot use on the live site. December 2026: One Play is not taking new developers; only existing developer accounts can make an API key.
+> Tools to put browser games on Oneable Play (https://play.oneable.co.th). The Publish API is available. Player sign-in, item shop, credits and developer earnings are a draft that your game cannot use on the live site. December 2026: Oneable Play is not taking new developers; only existing developer accounts can make an API key.
 
 ## Start here
 - [README](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/README.md): the whole picture, what works today, quick start
@@ -20,3 +20,4 @@
 - [Godot script](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/godot/oneplay.gd)
 - [Types](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/preview/oneplay.d.ts)
 - [Local stand-in](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/preview/oneplay.js): test credits in one browser
+- [Guide](https://raw.githubusercontent.com/snpeerapun/oneplay-sdk/main/docs/guide.md): how to make a game for Oneable Play and every service a game can use (start here)

@@ -1,5 +1,5 @@
-// One Play for Godot web games, DRAFT 0: lets oneplay.gd ask window.onePlay (which the One Play page provides). Load it before the engine starts.
-// Only the web build needs it: in the One Play app the engine runs the game without a page and oneplay.gd asks the app instead.
+// Oneable Play for Godot web games, DRAFT 0: lets oneplay.gd ask window.onePlay (which the Oneable Play page provides). Load it before the engine starts.
+// Only the web build needs it: in the Oneable Play app the engine runs the game without a page and oneplay.gd asks the app instead.
 // Every answer goes back as one text (JSON), because a Godot callback cannot wait for a promise.
 (function () {
   var one = function () { return window.onePlay || null }, shop = function () { var o = one(); return o && o.shop && o.shop.buy ? o.shop : null }

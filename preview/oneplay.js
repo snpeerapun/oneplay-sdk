@@ -1,4 +1,4 @@
-// One Play player API, DRAFT 0: a stand-in for trying the commands on your own computer.
+// Oneable Play player API, DRAFT 0: a stand-in for trying the commands on your own computer.
 // There is no server, no account and no money. The test player starts with 100 test credits, kept in this browser.
 // Do not ship this file: a player can change everything it stores.
 ;(function (root) {
@@ -46,7 +46,7 @@
     en: ['TEST', 'Buy this?', 'test credits', 'You have', 'Not enough test credits', 'Add 100 test credits', 'Cancel', 'Buy'],
     th: ['ทดสอบ', 'ซื้อชิ้นนี้ไหม', 'เครดิตทดสอบ', 'คุณมี', 'เครดิตทดสอบไม่พอ', 'เติม 100 เครดิตทดสอบ', 'ยกเลิก', 'ซื้อ']
   }
-  /** the confirmation: on the real service this screen belongs to One Play and a game cannot press it */
+  /** the confirmation: on the real service this screen belongs to Oneable Play and a game cannot press it */
   function ask(lang, x, credits, short) {
     if (root.OnePlay.confirm) return Promise.resolve(root.OnePlay.confirm(x, credits)) // for automatic tests
     var w = WORDS[lang] || WORDS.en, before = document.activeElement
@@ -58,7 +58,7 @@
       d.setAttribute('aria-label', w[1]); d.dir = lang === 'ur' ? 'rtl' : 'ltr'; no.type = yes.type = 'button'; yes.disabled = true
       setTimeout(function () { yes.disabled = false }, 500) // a hand that is still playing does not buy
       no.onclick = function () { d.close() }; yes.onclick = function () { d.close('yes') }; d.addEventListener('close', function () { d.remove(); if (before && before.focus) before.focus(); done(d.returnValue === 'yes') })
-      row.append(no, yes); d.append(el('small', 'One Play · ' + w[0]), el('h2', short ? w[4] : w[1], 'font-size:1.2rem;margin:.2rem 0 .6rem'), el('div', x.name + (x.count > 1 ? ' × ' + x.count : ''), 'font-weight:600'), el('div', x.credits + ' ' + w[2]), el('div', w[3] + ' ' + credits, 'opacity:.75'), row); document.body.append(d); d.showModal(); no.focus()
+      row.append(no, yes); d.append(el('small', 'Oneable Play · ' + w[0]), el('h2', short ? w[4] : w[1], 'font-size:1.2rem;margin:.2rem 0 .6rem'), el('div', x.name + (x.count > 1 ? ' × ' + x.count : ''), 'font-weight:600'), el('div', x.credits + ' ' + w[2]), el('div', w[3] + ' ' + credits, 'opacity:.75'), row); document.body.append(d); d.showModal(); no.focus()
     })
   }
   root.OnePlay = { init: function (o) { try { return init(o) } catch (e) { return Promise.reject(e) } }, draft: true }

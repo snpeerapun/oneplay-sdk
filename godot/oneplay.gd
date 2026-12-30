@@ -1,17 +1,17 @@
 class_name OnePlay
 extends Node
-## One Play for Godot 4 games, DRAFT 0: who plays, what is sold, buying and using things. The price and the last word stay with One Play.
+## Oneable Play for Godot 4 games, DRAFT 0: who plays, what is sold, buying and using things. The price and the last word stay with Oneable Play.
 ##
 ##   var op := OnePlay.new(); add_child(op)
 ##   await op.begin("my-game", [{ id = "potion", name = "Potion", credits = 5, kind = "use", count = 3 }])
 ##   match await op.buy("potion"): "paid": …            # also "cancelled", "login", "unavailable"
 ##   if await op.use("potion"): drink()                   # one is used up; false when the bag is empty
 ##
-## On One Play (a web build, with oneplay-godot.js in its page) the server keeps the bag and the list above is not used.
-## Inside the One Play app the engine runs the game itself, without a page: the same questions go to the app (OnePlayHost) and are answered like the page does.
+## On Oneable Play (a web build, with oneplay-godot.js in its page) the server keeps the bag and the list above is not used.
+## Inside the Oneable Play app the engine runs the game itself, without a page: the same questions go to the app (OnePlayHost) and are answered like the page does.
 ## Never ask the browser or the app yourself: place(), language(), rooms(), menu_ready(), leave(), write_text() below know the way in each of them.
 ## While you build the game there is a stand-in: a test player with 100 test credits, kept in user://. No account, no money.
-## A finished build away from One Play sells nothing: mode is "none".
+## A finished build away from Oneable Play sells nothing: mode is "none".
 
 signal changed ## what the player owns is different now
 
@@ -24,7 +24,7 @@ var confirm := Callable()
 var test_credits := 100
 var lang := "en"
 
-## The One Play app round this game, or null in a browser and on a computer: lang(), rooms() (address of the rooms), ready() (the menu stands, the loading picture may go), quit(), login().
+## The Oneable Play app round this game, or null in a browser and on a computer: lang(), rooms() (address of the rooms), ready() (the menu stands, the loading picture may go), quit(), login().
 static func app() -> Object:
 	return Engine.get_singleton("OnePlayHost") if Engine.has_singleton("OnePlayHost") else null
 
@@ -36,18 +36,18 @@ static func page() -> JavaScriptObject:
 static func callback(fn: Callable) -> JavaScriptObject:
 	return JavaScriptBridge.create_callback(fn) if OS.has_feature("web") else null
 
-# ---------- the place the game runs in: the same calls in a browser, in the One Play app and on your computer. Ready for use before begin()
+# ---------- the place the game runs in: the same calls in a browser, in the Oneable Play app and on your computer. Ready for use before begin()
 
-## "app": the engine runs the game inside the One Play app. "web": a browser. "local": the editor or a build on a computer.
+## "app": the engine runs the game inside the Oneable Play app. "web": a browser. "local": the editor or a build on a computer.
 static func place() -> String:
 	return "app" if app() else ("web" if OS.has_feature("web") else "local")
 
-## The two-letter language the player chose on One Play, else that of the browser or the machine.
+## The two-letter language the player chose on Oneable Play, else that of the browser or the machine.
 static func language() -> String:
 	var l := str(app().lang()) if app() else (str(_web().lang()) if _web("lang") else "")
 	return (l if l else OS.get_locale_language()).left(2).to_lower()
 
-## Address of this game's own room server on One Play, for a WebSocketPeer. "local" gets what you give, such as "ws://127.0.0.1:5331/ws".
+## Address of this game's own room server on Oneable Play, for a WebSocketPeer. "local" gets what you give, such as "ws://127.0.0.1:5331/ws".
 static func rooms(local := "") -> String:
 	return str(app().rooms()) if app() else (str(_web().rooms()) if _web("rooms") else local)
 
@@ -55,7 +55,7 @@ static func rooms(local := "") -> String:
 static func invited() -> String:
 	return str(_web().room()) if not app() and _web("room") else ""
 
-## A link that opens the game on One Play in this room, for a friend anywhere; only the code when there is no One Play around the game.
+## A link that opens the game on Oneable Play in this room, for a friend anywhere; only the code when there is no Oneable Play around the game.
 static func room_link(code: String) -> String:
 	var u := rooms()
 	return "http" + u.trim_suffix("ws").substr(2) + "?room=" + code if u else code
@@ -67,7 +67,7 @@ static func menu_ready() -> void:
 	elif _web("ready"):
 		_web().ready()
 
-## Back to One Play; ends the program on a computer. Ask the player and keep the game first.
+## Back to Oneable Play; ends the program on a computer. Ask the player and keep the game first.
 static func leave() -> void:
 	if app():
 		app().quit()
@@ -155,7 +155,7 @@ func sells(id: String) -> bool:
 func owned(id: String) -> int:
 	return items[id].owned if items.has(id) else 0
 
-## asks One Play again: after signing in, or after a purchase on another device
+## asks Oneable Play again: after signing in, or after a purchase on another device
 func refresh() -> void:
 	if mode != "site":
 		return
@@ -193,7 +193,7 @@ func buy(id: String) -> String:
 	_busy = false
 	return out
 
-## the bag goes down at once, so that the game need not wait; it is put right when One Play says otherwise
+## the bag goes down at once, so that the game need not wait; it is put right when Oneable Play says otherwise
 func use(id: String) -> bool:
 	if owned(id) < 1 or items[id].kind != "use":
 		return false
@@ -208,7 +208,7 @@ func use(id: String) -> bool:
 	return true
 
 ## the score table: tell when a round begins and what it brought. After end_round: the places { month: { place, total, best }, year: … },
-## "login" or "username" when the player has to do something first, or null (away from One Play, or not counted)
+## "login" or "username" when the player has to do something first, or null (away from Oneable Play, or not counted)
 var _round := ""
 var _asking := false
 func start_round(board: String) -> void:
@@ -232,7 +232,7 @@ func end_round(score: int) -> Variant:
 	return await _ask("score", "%s %d" % [run, score])
 
 ## saves kept with the account, for playing on on another device. Two places: "me" (what stays) and "round" (a round to be continued).
-## Always keep a copy on the device too: these answer null without an account, without a connection, and away from One Play.
+## Always keep a copy on the device too: these answer null without an account, without a connection, and away from Oneable Play.
 ## load_saves: { who, slots = { me = { rev, data, at } } }. "who" names the account: keep the copies on the device apart by it.
 func load_saves() -> Variant:
 	if mode == "site":
@@ -300,7 +300,7 @@ func _question(x: Dictionary) -> bool:
 	var th := lang == "th"
 	var d := ConfirmationDialog.new()
 	d.process_mode = Node.PROCESS_MODE_ALWAYS
-	d.title = "One Play · " + ("ทดสอบ" if th else "TEST")
+	d.title = "Oneable Play · " + ("ทดสอบ" if th else "TEST")
 	var short: bool = test_credits < x.credits
 	d.dialog_text = "%s × %d\n%d %s\n%s %d" % [x.name, x.count, x.credits, "เครดิตทดสอบ" if th else "test credits", "คุณมี" if th else "You have", test_credits]
 	d.ok_button_text = ("เติม 100 เครดิตทดสอบ" if th else "Add 100 test credits") if short else ("ซื้อ" if th else "Buy")

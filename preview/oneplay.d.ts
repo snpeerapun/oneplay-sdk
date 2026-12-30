@@ -1,4 +1,4 @@
-/** One Play player API, DRAFT 0. Only the local stand-in (oneplay.js) exists. Names may change. */
+/** Oneable Play player API, DRAFT 0. Only the local stand-in (oneplay.js) exists. Names may change. */
 export interface Player { id: string; name: string; lang: string }
 export interface Item { id: string; name: string; credits: number; /** 'keep' is bought once, 'use' is used up */ kind: 'keep' | 'use'; /** how many one purchase gives */ count: number; owned: number }
 /** an item as you list it; name may be one text or one for each language: { en: 'Potion', th: 'ยา' } */
